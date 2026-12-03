@@ -1,0 +1,22 @@
+{
+  "name": "estacao-real-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site estático da Estação Real — churrasco e almoço na brasa (Rio de Janeiro).",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "audit": "npm audit --audit-level=moderate"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@fontsource/big-shoulders-display": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@tailwindcss/cli": "4.3.5",
+    "lucide-static": "1.76.0",
+    "simple-icons": "16.38.0",
+    "tailwindcss": "4.3.5"
+  }
+}

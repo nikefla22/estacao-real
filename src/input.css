@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@source "./index.html";
+
+/* Fontes self-hosted (Fontsource, OFL-1.1). Nenhuma requisição a Google Fonts. */
+@font-face {
+  font-family: "Big Shoulders Display";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../fonts/big-shoulders-display-latin-800-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Big Shoulders Display";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("../fonts/big-shoulders-display-latin-900-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+
+@theme {
+  --font-display: "Big Shoulders Display", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-carvao: #0e0c0a;
+  --color-grelha: #171411;
+  --color-tabua: #211c17;
+  --color-linha: #352d25;
+  --color-brasa: #ff5a1f;
+  --color-brasa-forte: #e2440c;
+  --color-ambar: #ffb547;
+  --color-creme: #f6efe4;
+  --color-fumaca: #b4a99c;
+  --color-zap: #25d366;
+
+  --animate-letreiro: letreiro 38s linear infinite;
+}
+
+@keyframes letreiro {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body {
+    background-color: var(--color-carvao);
+    color: var(--color-creme);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--color-brasa); color: var(--color-carvao); }
+  :focus-visible { outline: 3px solid var(--color-ambar); outline-offset: 3px; border-radius: 4px; }
+}
+
+@layer components {
+  /* Brilho de brasa no fundo das seções principais */
+  .bg-brasa-glow {
+    background-image:
+      radial-gradient(60rem 30rem at 85% 110%, rgb(255 90 31 / 0.22), transparent 60%),
+      radial-gradient(40rem 20rem at 0% 0%, rgb(255 181 71 / 0.07), transparent 60%);
+  }
+  /* Textura de grelha sutil */
+  .bg-grelha-lines {
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.025) 0 1px,
+      transparent 1px 22px
+    );
+  }
+  /* Linha do painel de saídas */
+  .painel-row {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.25rem 1rem;
+    align-items: baseline;
+    padding: 1rem 1.25rem;
+    border-top: 1px dashed var(--color-linha);
+  }
+  @media (min-width: 768px) {
+    .painel-row { grid-template-columns: 3rem 1fr auto; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-letreiro { animation: none; }
+}
