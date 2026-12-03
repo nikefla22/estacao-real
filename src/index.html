@@ -14,6 +14,7 @@
   <meta property="og:description" content="Churrasco na brasa de terça a domingo. Entrega na Nova Holanda, Parque União e Sem Terra. Cartão e PIX.">
   <link rel="icon" href="{{favicon}}" type="image/svg+xml">
   <link rel="stylesheet" href="{{stylesheet}}">
+  <script src="{{fxjs}}"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -73,21 +74,22 @@
     <!-- ============ HERO ============ -->
     <section id="inicio" class="bg-brasa-glow relative overflow-hidden">
       <div class="bg-grelha-lines absolute inset-0" aria-hidden="true"></div>
-      <div class="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-12 pb-16 md:grid-cols-12 md:pt-20 md:pb-24">
-        <div class="md:col-span-7">
+      <div class="fx-stage relative mx-auto grid max-w-6xl items-center gap-12 px-5 pt-12 pb-16 md:grid-cols-12 md:pt-20 md:pb-24">
+        <div class="md:col-span-7" data-fx-group>
           <p class="inline-flex items-center gap-2 rounded-full border border-linha bg-grelha/80 px-3 py-1 font-mono text-[0.7rem] tracking-[0.2em] text-ambar uppercase">
-            <span class="size-2 rounded-full bg-brasa" aria-hidden="true"></span>
+            <span class="fx-pulse size-2 rounded-full bg-brasa" aria-hidden="true"></span>
             Embarque de terça a domingo
           </p>
-          <h1 class="mt-6 font-display text-6xl leading-[0.88] font-black tracking-tight uppercase sm:text-7xl lg:text-8xl">
-            Próxima parada:
-            <span class="mt-1 block leading-[0.98] text-brasa">almoço de respeito.</span>
+          <p id="status-hoje" hidden class="mt-3 w-fit rounded-full bg-zap/15 px-3 py-1 text-sm font-semibold text-zap data-[estado=fechado]:bg-white/5 data-[estado=fechado]:text-fumaca"></p>
+          <h1 class="fx-persp mt-6 font-display text-6xl leading-[0.88] font-black tracking-tight uppercase sm:text-7xl lg:text-8xl">
+            <span class="fx-line">Próxima parada:</span>
+            <span class="fx-line mt-1 leading-[0.98] text-brasa">almoço de respeito.</span>
           </h1>
-          <p class="mt-6 max-w-xl text-lg leading-relaxed text-fumaca">
+          <p class="mt-6 max-w-xl text-lg leading-relaxed text-fumaca" data-fx="rise">
             Churrasco na brasa, carne de sol com aipim e queijo coalho, frango e carne ensopada com guarnição caprichada.
             Entrega na <strong class="font-semibold text-creme">Nova Holanda</strong>, <strong class="font-semibold text-creme">Parque União</strong> e <strong class="font-semibold text-creme">Sem Terra</strong>.
           </p>
-          <div class="mt-8 flex flex-wrap gap-3">
+          <div class="mt-8 flex flex-wrap gap-3" data-fx="rise">
             <a href="{{whatsapp}}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-brasa px-6 py-3.5 text-base font-bold text-carvao shadow-[0_10px_40px_-10px] shadow-brasa transition hover:bg-ambar">
               {{brand whatsapp "size-5"}} Fazer pedido no WhatsApp
             </a>
@@ -95,7 +97,7 @@
               Ver o cardápio {{icon arrow-right "size-4"}}
             </a>
           </div>
-          <dl class="mt-10 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3">
+          <dl class="mt-10 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3" data-fx="rise">
             <div class="rounded-xl border border-linha bg-grelha/70 p-4">
               <dt class="font-mono text-[0.65rem] tracking-[0.18em] text-fumaca uppercase">Churrasco</dt>
               <dd class="mt-1 font-display text-xl font-extrabold uppercase">Sáb. e dom. · almoço</dd>
@@ -111,12 +113,12 @@
           </dl>
         </div>
 
-        <figure class="relative md:col-span-5">
+        <figure class="fx-hero relative md:col-span-5" data-tilt="7">
           <div class="absolute -inset-3 rotate-2 rounded-[2rem] bg-brasa/25 blur-2xl" aria-hidden="true"></div>
           <img src="{{img:porcao-de-carne}}" width="800" height="906" fetchpriority="high"
                alt="Porção de carne fatiada, tostada na brasa, servida em prato descartável"
                class="relative aspect-[4/5] w-full rounded-[1.75rem] object-cover shadow-2xl ring-1 ring-white/10">
-          <figcaption class="absolute -bottom-5 -left-3 rotate-[-4deg] rounded-lg border border-carvao/20 bg-ambar px-4 py-3 text-carvao shadow-xl sm:-left-6">
+          <figcaption class="fx-depth absolute -bottom-5 -left-3 rotate-[-4deg] rounded-lg border border-carvao/20 bg-ambar px-4 py-3 text-carvao shadow-xl sm:-left-6">
             <span class="block font-mono text-[0.6rem] tracking-[0.2em] uppercase">Bilhete nº 49</span>
             <span class="block font-display text-2xl leading-none font-black uppercase">Porção só de carne</span>
           </figcaption>
@@ -125,7 +127,7 @@
     </section>
 
     <!-- ============ LETREIRO ============ -->
-    <div class="overflow-hidden border-y border-linha bg-brasa py-3 text-carvao" aria-label="Avisos">
+    <div class="fx-ribbon relative z-10 overflow-hidden border-y border-linha bg-brasa py-3 text-carvao" aria-label="Avisos">
       <div class="animate-letreiro flex w-max gap-8 font-mono text-sm font-medium tracking-[0.16em] whitespace-nowrap uppercase">
         <p class="flex gap-8">
           <span>Ter · Qua · Qui · Sex · Sáb · Dom</span><span aria-hidden="true">✦</span>
@@ -147,7 +149,7 @@
       <div class="flex flex-wrap items-end justify-between gap-6">
         <div>
           <p class="font-mono text-xs tracking-[0.22em] text-brasa uppercase">Painel de saídas</p>
-          <h2 class="mt-3 font-display text-5xl leading-none font-black uppercase md:text-6xl">O que sai da cozinha</h2>
+          <h2 data-fx="rise" class="mt-3 font-display text-5xl leading-none font-black uppercase md:text-6xl">O que sai da cozinha</h2>
         </div>
         <p class="max-w-sm text-fumaca">O prato do dia e os preços mudam. Confirme pelo WhatsApp antes de pedir.</p>
       </div>
@@ -156,68 +158,68 @@
         <div class="hidden grid-cols-[3rem_1fr_auto] gap-4 bg-tabua px-5 py-3 font-mono text-[0.65rem] tracking-[0.22em] text-fumaca uppercase md:grid">
           <span>Nº</span><span>Prato</span><span>Observação</span>
         </div>
-        <ol class="font-mono">
-          <li class="painel-row first:border-t-0">
-            <span class="text-sm text-fumaca">01</span>
+        <ol class="fx-stage font-mono" data-fx-group>
+          <li class="painel-row first:border-t-0" data-fx="flip">
+            <span class="flap text-sm">01</span>
             <span class="text-lg font-medium tracking-wide text-ambar uppercase">Churrasco</span>
             <span class="col-start-2 w-fit rounded bg-brasa px-2 py-0.5 text-[0.7rem] font-medium tracking-[0.14em] text-carvao uppercase md:col-start-auto">Sáb · Dom · almoço</span>
           </li>
-          <li class="painel-row">
-            <span class="text-sm text-fumaca">02</span>
+          <li class="painel-row" data-fx="flip">
+            <span class="flap text-sm">02</span>
             <span class="text-lg font-medium tracking-wide text-ambar uppercase">Carne de sol c/ aipim e queijo coalho</span>
             <span class="col-start-2 w-fit rounded border border-ambar/50 px-2 py-0.5 text-[0.7rem] tracking-[0.14em] text-ambar uppercase md:col-start-auto">Carro-chefe</span>
           </li>
-          <li class="painel-row">
-            <span class="text-sm text-fumaca">03</span>
+          <li class="painel-row" data-fx="flip">
+            <span class="flap text-sm">03</span>
             <span class="text-lg font-medium tracking-wide text-ambar uppercase">Carne ensopada</span>
             <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Com guarnição</span>
           </li>
-          <li class="painel-row">
-            <span class="text-sm text-fumaca">04</span>
+          <li class="painel-row" data-fx="flip">
+            <span class="flap text-sm">04</span>
             <span class="text-lg font-medium tracking-wide text-ambar uppercase">Filé de frango</span>
             <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Com guarnição</span>
           </li>
-          <li class="painel-row">
-            <span class="text-sm text-fumaca">05</span>
+          <li class="painel-row" data-fx="flip">
+            <span class="flap text-sm">05</span>
             <span class="text-lg font-medium tracking-wide text-ambar uppercase">Frango ensopado</span>
             <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Com guarnição</span>
           </li>
-          <li class="painel-row">
-            <span class="text-sm text-fumaca">06</span>
+          <li class="painel-row" data-fx="flip">
+            <span class="flap text-sm">06</span>
             <span class="text-lg font-medium tracking-wide text-ambar uppercase">Costelinha na brasa</span>
             <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Direto do espeto</span>
           </li>
-          <li class="painel-row">
-            <span class="text-sm text-fumaca">07</span>
+          <li class="painel-row" data-fx="flip">
+            <span class="flap text-sm">07</span>
             <span class="text-lg font-medium tracking-wide text-ambar uppercase">Costela suína</span>
             <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Na brasa</span>
           </li>
-          <li class="painel-row">
-            <span class="text-sm text-fumaca">08</span>
+          <li class="painel-row" data-fx="flip">
+            <span class="flap text-sm">08</span>
             <span class="text-lg font-medium tracking-wide text-ambar uppercase">Porção só de carne</span>
             <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Quem já comeu, sabe</span>
           </li>
-          <li class="painel-row">
-            <span class="text-sm text-fumaca">09</span>
+          <li class="painel-row" data-fx="flip">
+            <span class="flap text-sm">09</span>
             <span class="text-lg font-medium tracking-wide text-ambar uppercase">Porção de churrasco</span>
             <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Todo fim de semana</span>
           </li>
         </ol>
       </div>
 
-      <div class="mt-8 grid gap-4 md:grid-cols-3">
-        <div class="rounded-2xl border border-linha bg-grelha p-6 md:col-span-2">
+      <div class="fx-stage mt-8 grid gap-4 md:grid-cols-3" data-fx-group>
+        <div class="fx-lift rounded-2xl border border-linha bg-grelha p-6 md:col-span-2" data-fx="rise">
           <h3 class="flex items-center gap-2 font-display text-2xl font-extrabold uppercase">{{icon utensils "size-5 text-brasa"}} Guarnições</h3>
-          <ul class="mt-4 flex flex-wrap gap-2 text-sm">
-            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5">Baião de dois</li>
-            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5">Arroz, feijão e macarrão</li>
-            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5">Farofa</li>
-            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5">Maionese</li>
-            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5">Molho à campanha</li>
-            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5">Batata frita ou salada</li>
+          <ul class="fx-stage mt-4 flex flex-wrap gap-2 text-sm" data-fx-group>
+            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5" data-fx="flip">Baião de dois</li>
+            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5" data-fx="flip">Arroz, feijão e macarrão</li>
+            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5" data-fx="flip">Farofa</li>
+            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5" data-fx="flip">Maionese</li>
+            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5" data-fx="flip">Molho à campanha</li>
+            <li class="rounded-full border border-linha bg-tabua px-3 py-1.5" data-fx="flip">Batata frita ou salada</li>
           </ul>
         </div>
-        <div class="rounded-2xl border border-dashed border-ambar/40 bg-ambar/5 p-6">
+        <div class="fx-lift rounded-2xl border border-dashed border-ambar/40 bg-ambar/5 p-6" data-fx="rise">
           <h3 class="font-display text-2xl font-extrabold text-ambar uppercase">Adicionais</h3>
           <p class="mt-3 text-fumaca">Farofa, molho ou maionese extra, cobrados à parte.</p>
         </div>
@@ -228,34 +230,34 @@
     <section id="brasa" class="border-y border-linha bg-grelha">
       <div class="mx-auto max-w-6xl px-5 py-20 md:py-28">
         <p class="font-mono text-xs tracking-[0.22em] text-brasa uppercase">Direto da brasa</p>
-        <h2 class="mt-3 max-w-2xl font-display text-5xl leading-none font-black uppercase md:text-6xl">É isso que chega na tua mesa</h2>
+        <h2 data-fx="rise" class="mt-3 max-w-2xl font-display text-5xl leading-none font-black uppercase md:text-6xl">É isso que chega na tua mesa</h2>
 
-        <div class="mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-          <figure class="group relative col-span-2 overflow-hidden rounded-2xl md:col-span-1 md:row-span-2">
+        <div class="fx-stage mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4" data-fx-group>
+          <figure data-fx="card" data-tilt="6" class="fx-shine group relative col-span-2 overflow-hidden rounded-2xl md:col-span-1 md:row-span-2">
             <img src="{{img:almoco-de-respeito}}" width="790" height="986" loading="lazy"
                  alt="Prato feito com carne fatiada, frango, linguiça, ovo frito, batata frita, farofa, maionese e vinagrete"
                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
             <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carvao/95 to-transparent p-4 pt-16 font-display text-2xl font-extrabold uppercase">Almoço de respeito!</figcaption>
           </figure>
-          <figure class="group relative overflow-hidden rounded-2xl">
+          <figure data-fx="card" data-tilt="6" class="fx-shine group relative overflow-hidden rounded-2xl">
             <img src="{{img:churrasco-completo}}" width="800" height="896" loading="lazy"
                  alt="Churrasco com linguiça, frango, carne, batata frita, maionese e vinagrete"
                  class="aspect-square h-full w-full object-cover transition duration-500 group-hover:scale-105">
             <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carvao/95 to-transparent p-3 pt-12 text-sm font-semibold">Melhor de todo fim de semana</figcaption>
           </figure>
-          <figure class="group relative overflow-hidden rounded-2xl">
+          <figure data-fx="card" data-tilt="6" class="fx-shine group relative overflow-hidden rounded-2xl">
             <img src="{{img:costelinha-na-brasa}}" width="800" height="860" loading="lazy"
                  alt="Espetos de costelinha suína e linguiça assando na churrasqueira"
                  class="aspect-square h-full w-full object-cover transition duration-500 group-hover:scale-105">
             <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carvao/95 to-transparent p-3 pt-12 text-sm font-semibold">Costelinha na brasa</figcaption>
           </figure>
-          <figure class="group relative overflow-hidden rounded-2xl">
+          <figure data-fx="card" data-tilt="6" class="fx-shine group relative overflow-hidden rounded-2xl">
             <img src="{{img:carne-de-sol}}" width="702" height="727" loading="lazy"
                  alt="Carne de sol acebolada com aipim, linguiça e queijo coalho grelhado"
                  class="aspect-square h-full w-full object-cover transition duration-500 group-hover:scale-105">
             <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carvao/95 to-transparent p-3 pt-12 text-sm font-semibold">O carro-chefe</figcaption>
           </figure>
-          <figure class="group relative overflow-hidden rounded-2xl">
+          <figure data-fx="card" data-tilt="6" class="fx-shine group relative overflow-hidden rounded-2xl">
             <img src="{{img:porcao-de-churrasco}}" width="610" height="673" loading="lazy"
                  alt="Porção de churrasco com linguiça, carne, frango, farofa e vinagrete"
                  class="aspect-square h-full w-full object-cover transition duration-500 group-hover:scale-105">
@@ -272,42 +274,42 @@
     <!-- ============ HORÁRIOS / ENTREGA / PAGAMENTO ============ -->
     <section id="horarios" class="mx-auto max-w-6xl px-5 py-20 md:py-28">
       <p class="font-mono text-xs tracking-[0.22em] text-brasa uppercase">Quadro de horários</p>
-      <h2 class="mt-3 font-display text-5xl leading-none font-black uppercase md:text-6xl">Quando a estação abre</h2>
+      <h2 data-fx="rise" class="mt-3 font-display text-5xl leading-none font-black uppercase md:text-6xl">Quando a estação abre</h2>
 
-      <ol class="mt-10 grid grid-cols-7 gap-1.5 font-mono text-center sm:gap-3" aria-label="Dias de funcionamento">
-        <li class="rounded-xl border border-linha px-0.5 py-3 text-fumaca/60 sm:p-4">
+      <ol class="fx-stage mt-10 grid grid-cols-7 gap-1.5 font-mono text-center sm:gap-3" aria-label="Dias de funcionamento" data-fx-group>
+        <li data-fx="flip" data-dia="seg" class="relative rounded-xl border border-linha px-0.5 py-3 text-fumaca/60 sm:p-4">
           <span class="block text-xs tracking-[0.15em] uppercase sm:text-sm">Seg</span>
           <span class="mt-2 block text-[0.55rem] uppercase sm:text-xs sm:tracking-wider">Fechado</span>
         </li>
-        <li class="rounded-xl border border-ambar/40 bg-ambar/10 px-0.5 py-3 text-ambar sm:p-4">
+        <li data-fx="flip" data-dia="ter" class="relative rounded-xl border border-ambar/40 bg-ambar/10 px-0.5 py-3 text-ambar sm:p-4">
           <span class="block text-xs tracking-[0.15em] uppercase sm:text-sm">Ter</span>
           <span class="mt-2 block text-[0.55rem] uppercase sm:text-xs sm:tracking-wider">Aberto</span>
         </li>
-        <li class="rounded-xl border border-ambar/40 bg-ambar/10 px-0.5 py-3 text-ambar sm:p-4">
+        <li data-fx="flip" data-dia="qua" class="relative rounded-xl border border-ambar/40 bg-ambar/10 px-0.5 py-3 text-ambar sm:p-4">
           <span class="block text-xs tracking-[0.15em] uppercase sm:text-sm">Qua</span>
           <span class="mt-2 block text-[0.55rem] uppercase sm:text-xs sm:tracking-wider">Aberto</span>
         </li>
-        <li class="rounded-xl border border-ambar/40 bg-ambar/10 px-0.5 py-3 text-ambar sm:p-4">
+        <li data-fx="flip" data-dia="qui" class="relative rounded-xl border border-ambar/40 bg-ambar/10 px-0.5 py-3 text-ambar sm:p-4">
           <span class="block text-xs tracking-[0.15em] uppercase sm:text-sm">Qui</span>
           <span class="mt-2 block text-[0.55rem] uppercase sm:text-xs sm:tracking-wider">Aberto</span>
         </li>
-        <li class="rounded-xl border border-ambar/40 bg-ambar/10 px-0.5 py-3 text-ambar sm:p-4">
+        <li data-fx="flip" data-dia="sex" class="relative rounded-xl border border-ambar/40 bg-ambar/10 px-0.5 py-3 text-ambar sm:p-4">
           <span class="block text-xs tracking-[0.15em] uppercase sm:text-sm">Sex</span>
           <span class="mt-2 block text-[0.55rem] uppercase sm:text-xs sm:tracking-wider">Aberto</span>
         </li>
-        <li class="rounded-xl bg-brasa px-0.5 py-3 text-carvao sm:p-4">
+        <li data-fx="flip" data-dia="sab" class="relative rounded-xl bg-brasa px-0.5 py-3 text-carvao sm:p-4">
           <span class="block text-xs font-medium tracking-[0.15em] uppercase sm:text-sm">Sáb</span>
           <span class="mt-2 block text-[0.55rem] uppercase sm:text-xs sm:tracking-wider"><span class="sm:hidden">Aberto</span><span class="hidden whitespace-nowrap sm:inline">Churrasco</span></span>
         </li>
-        <li class="rounded-xl bg-brasa px-0.5 py-3 text-carvao sm:p-4">
+        <li data-fx="flip" data-dia="dom" class="relative rounded-xl bg-brasa px-0.5 py-3 text-carvao sm:p-4">
           <span class="block text-xs font-medium tracking-[0.15em] uppercase sm:text-sm">Dom</span>
           <span class="mt-2 block text-[0.55rem] uppercase sm:text-xs sm:tracking-wider"><span class="sm:hidden">Aberto</span><span class="hidden whitespace-nowrap sm:inline">Churrasco</span></span>
         </li>
       </ol>
       <p class="mt-4 text-sm text-fumaca">Churrasco no almoço de sábado e domingo.</p>
 
-      <div class="mt-12 grid gap-4 md:grid-cols-2">
-        <div class="rounded-2xl border border-linha bg-grelha p-7">
+      <div class="fx-stage mt-12 grid gap-4 md:grid-cols-2" data-fx-group>
+        <div class="fx-lift rounded-2xl border border-linha bg-grelha p-7" data-fx="rise">
           <span class="grid size-11 place-items-center rounded-full bg-brasa/15 text-brasa">{{icon bike "size-5"}}</span>
           <h3 class="mt-5 font-display text-3xl font-extrabold uppercase">Entrega</h3>
           <ul class="mt-4 space-y-2 text-lg">
@@ -317,7 +319,7 @@
           </ul>
           <p class="mt-4 text-sm text-fumaca">Consulte sua taxa de entrega no WhatsApp.</p>
         </div>
-        <div class="rounded-2xl border border-linha bg-grelha p-7">
+        <div class="fx-lift rounded-2xl border border-linha bg-grelha p-7" data-fx="rise">
           <span class="grid size-11 place-items-center rounded-full bg-brasa/15 text-brasa">{{icon credit-card "size-5"}}</span>
           <h3 class="mt-5 font-display text-3xl font-extrabold uppercase">Pagamento</h3>
           <ul class="mt-4 space-y-2 text-lg">
@@ -333,7 +335,7 @@
       <div class="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:grid-cols-2 md:py-28">
         <div>
           <p class="font-mono text-xs tracking-[0.22em] text-brasa uppercase">Onde estamos</p>
-          <h2 class="mt-3 font-display text-5xl leading-none font-black uppercase md:text-6xl">Desce aqui</h2>
+          <h2 data-fx="rise" class="mt-3 font-display text-5xl leading-none font-black uppercase md:text-6xl">Desce aqui</h2>
           <address class="mt-6 text-2xl leading-snug not-italic">
             Rua Princesa Isabel, 49<br>
             <span class="text-fumaca">esquina com Joaquim Nabuco</span>
@@ -348,8 +350,8 @@
           </div>
         </div>
 
-        <div class="relative overflow-hidden rounded-3xl bg-brasa p-8 text-carvao md:p-10">
-          <div class="pointer-events-none absolute -top-10 -right-10 text-carvao/10" aria-hidden="true">{{icon flame "size-64"}}</div>
+        <div class="relative overflow-hidden rounded-3xl bg-brasa p-8 text-carvao md:p-10" data-fx="rise">
+          <div class="fx-spin3d pointer-events-none absolute -top-10 -right-10 text-carvao/10" aria-hidden="true">{{icon flame "size-64"}}</div>
           <p class="relative font-mono text-xs tracking-[0.22em] uppercase">Bateu a fome?</p>
           <p class="relative mt-3 font-display text-5xl leading-[0.9] font-black uppercase md:text-6xl">Chama no zap e faz teu pedido.</p>
           <div class="relative mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">

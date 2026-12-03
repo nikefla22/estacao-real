@@ -29,7 +29,7 @@ O conteúdo foi tirado do perfil público [@estaacao.reall](https://www.instagra
 
 ## Segurança
 
-- **Nenhum JavaScript.** A página não tem nenhum script executável. A CSP usa `script-src 'none'`.
+- **Um único script, próprio** (`src/fx.js`, ~4 KB, sem dependências) para as animações 3D. A CSP só aceita scripts do próprio domínio (`script-src 'self'`); no arquivo único, só o script com o hash SHA-256 exato. Sem JavaScript, o site aparece inteiro, só sem movimento.
 - **CSP estrita servida pelo servidor** (`vercel.json`) e repetida no `<meta http-equiv>`: `default-src 'none'`, `frame-ancestors 'none'`. Só são liberados CSS, imagens e fontes do próprio domínio. O arquivo único usa hash SHA-256 do `<style>` em vez de `'unsafe-inline'`.
 - **Nenhum recurso de terceiros em tempo de execução**: sem Google Fonts, sem CDN, sem iframe de mapa, sem pixel e sem analytics. O visitante só sai do site se clicar num link (WhatsApp, Instagram, Maps), e todos esses links usam `rel="noopener noreferrer"`.
 - **Cadeia de suprimentos:**
@@ -42,6 +42,17 @@ O conteúdo foi tirado do perfil público [@estaacao.reall](https://www.instagra
   - o Dependabot abre PRs semanais de npm e Actions com *cooldown* de 7 dias.
 - **Cabeçalhos HTTP** na Vercel: CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy`.
 - Hoje o `npm audit` dá **0 vulnerabilidades**.
+
+## Animações 3D
+
+Feitas com CSS 3D (perspectiva, `rotate`, `translate`) e o `src/fx.js`, mantendo a identidade de estação:
+
+- **Painel de saídas:** as linhas do cardápio viram uma a uma, como placas de painel de estação (split-flap). Os números ficam em plaquinhas com a dobra no meio.
+- **Topo:** o título entra girando, a foto entra em 3D e flutua, e o "bilhete" fica em relevo. No computador, a foto inclina seguindo o mouse.
+- **Fotos:** os cards vêm do fundo girando em 3D, inclinam com o mouse e ganham um brilho que acompanha o cursor.
+- **Quadro de horários:** os dias viram como placas, e o dia de hoje (fuso de São Paulo) ganha o selo "HOJE". O topo mostra se hoje é dia de estação aberta.
+- **Detalhes:** letreiro em faixa inclinada, cards que levantam no hover e chama girando em 3D no cartão de pedido.
+- **Acessibilidade:** quem ativa "reduzir movimento" no sistema vê tudo parado. No celular não há inclinação por toque.
 
 ## Rodar localmente
 
@@ -64,7 +75,8 @@ O `preview/estacao-real.html` é a versão em arquivo único, com CSS, fontes e 
 
 ```
 src/index.html        → página (marcadores {{...}} são preenchidos no build)
-src/input.css         → Tailwind + tema (cores, fontes, animação do letreiro)
+src/input.css         → Tailwind + tema (cores, fontes) + animações 3D
+src/fx.js             → script das animações (revelação ao rolar, inclinação, dia de hoje)
 public/img/           → fotos já cortadas e otimizadas em WebP
 public/favicon.svg
 scripts/build.mjs     → build sem dependências extras (Node puro + Tailwind CLI)

@@ -48,6 +48,7 @@ if (tw.status !== 0) {
 for (const [pkg, file] of FONTS) cpSync(nm(pkg, "files", file), p("dist/fonts", file));
 cpSync(p("public/img"), p("dist/img"), { recursive: true });
 cpSync(p("public/favicon.svg"), p("dist/favicon.svg"));
+cpSync(p("src/fx.js"), p("dist/assets/fx.js"));
 writeFileSync(p("dist/robots.txt"), "User-agent: *\nAllow: /\n");
 
 // ---------- 3. ícones (Lucide, ISC) e marcas (Simple Icons, CC0) embutidos como SVG ----------
@@ -67,7 +68,7 @@ function svg(kind, name, cls) {
   return out.replace("<svg", `<svg class="${cls}" aria-hidden="true" focusable="false"${extra}`).replace(/\s*\n\s*/g, " ");
 }
 
-function render(template, { stylesheet, favicon, img, csp }) {
+function render(template, { stylesheet, favicon, img, csp, fxjs }) {
   return template
     .replace(/\{\{(icon|brand) ([a-z0-9-]+) "([^"]+)"\}\}/g, (_, kind, name, cls) => svg(kind, name, cls.trim()))
     .replace(/\{\{img:([a-z0-9-]+)\}\}/g, (_, name) => img(name))
@@ -75,18 +76,20 @@ function render(template, { stylesheet, favicon, img, csp }) {
     .replaceAll("{{maps}}", SITE.maps.replaceAll("&", "&amp;"))
     .replaceAll("{{stylesheet}}", stylesheet)
     .replaceAll("{{favicon}}", favicon)
+    .replaceAll("{{fxjs}}", fxjs)
     .replaceAll("{{csp}}", csp);
 }
 
 const template = readFileSync(p("src/index.html"), "utf8");
-const BASE_CSP = "default-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
+const BASE_CSP = "default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'";
 
 // ---------- 4. versão do GitHub Pages (multi-arquivo) ----------
 const deployHtml = render(template, {
   stylesheet: "assets/site.css",
   favicon: "favicon.svg",
   img: (n) => `img/${n}.webp`,
-  csp: `${BASE_CSP}; style-src 'self'; img-src 'self'; font-src 'self'`,
+  fxjs: "assets/fx.js",
+  csp: `${BASE_CSP}; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'`,
 });
 writeFileSync(p("dist/index.html"), deployHtml);
 
@@ -96,15 +99,21 @@ let css = readFileSync(p("dist/assets/site.css"), "utf8").replace(
   /url\((["']?)\.\.\/fonts\/([^"')]+)\1\)/g,
   (_, _q, f) => `url(${b64(p("dist/fonts", f), "font/woff2")})`,
 );
-// Hash SHA-256 do <style> inline → CSP estrita sem 'unsafe-inline'.
-const styleHash = createHash("sha256").update(css).digest("base64");
+// Hash SHA-256 do <style> e do <script> inline → CSP estrita sem 'unsafe-inline'.
+const sha = (txt) => createHash("sha256").update(txt).digest("base64");
+const styleHash = sha(css);
+const js = readFileSync(p("src/fx.js"), "utf8");
+const scriptHash = sha(js);
 let single = render(template, {
   stylesheet: "__INLINE__",
   favicon: b64(p("public/favicon.svg"), "image/svg+xml"),
   img: (n) => b64(p("public/img", `${n}.webp`), "image/webp"),
-  csp: `${BASE_CSP}; style-src 'sha256-${styleHash}'; img-src data:; font-src data:`,
+  fxjs: "__INLINE_JS__",
+  csp: `${BASE_CSP}; script-src 'sha256-${scriptHash}'; style-src 'sha256-${styleHash}'; img-src data:; font-src data:`,
 });
-single = single.replace('<link rel="stylesheet" href="__INLINE__">', () => `<style>${css}</style>`);
+single = single
+  .replace('<link rel="stylesheet" href="__INLINE__">', () => `<style>${css}</style>`)
+  .replace('<script src="__INLINE_JS__"></script>', () => `<script>${js}</script>`);
 writeFileSync(p("preview/estacao-real.html"), single);
 
 // ---------- 6. relatório ----------

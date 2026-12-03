@@ -87,7 +87,150 @@
   }
 }
 
+/* =====================================================================
+   ANIMAÇÕES 3D — identidade "estação": placas que viram (painel de saídas),
+   bilhete em relevo, cards com profundidade. Sem JS tudo aparece estático.
+   ===================================================================== */
+main { overflow-x: clip; } /* a faixa inclinada não gera rolagem lateral */
+
+:root { --fx-ease: cubic-bezier(0.2, 0.75, 0.2, 1); }
+
+/* Palco 3D: dá perspectiva aos filhos que giram */
+.fx-stage,
+:where(:has(> [data-fx])) { perspective: 1100px; perspective-origin: 50% 30%; }
+
+/* --- Revelação ao rolar (ativada pelo fx.js) --- */
+html.fx [data-fx] {
+  opacity: 0;
+  transition:
+    opacity 0.6s ease var(--d, 0ms),
+    rotate 0.95s var(--fx-ease) var(--d, 0ms),
+    translate 0.95s var(--fx-ease) var(--d, 0ms);
+  will-change: rotate, translate, opacity;
+}
+/* Placa de painel: gira em torno da borda de cima, como um split-flap */
+html.fx [data-fx="flip"] { rotate: x -95deg; transform-origin: 50% 0; backface-visibility: hidden; }
+/* Sobe inclinada em 3D */
+html.fx [data-fx="rise"] { translate: 0 2.25rem; rotate: x 24deg; transform-origin: 50% 100%; }
+/* Card de foto: vem do fundo, girado */
+html.fx [data-fx="card"] { translate: 0 2.5rem -10rem; rotate: 1 -1 0 16deg; }
+html.fx [data-fx].is-in { opacity: 1; rotate: none; translate: none; }
+
+/* --- Painel de saídas: número em "plaquinha" com a dobra no meio --- */
+.flap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.1rem;
+  padding: 0.2rem 0.35rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(180deg, #2a241e 0 49%, #1a1612 51% 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 2px 0 rgb(0 0 0 / 0.5);
+  color: var(--color-ambar);
+}
+.flap::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: rgb(0 0 0 / 0.75);
+}
+html.fx .is-in .flap { animation: fx-flap 0.75s var(--fx-ease) both; animation-delay: calc(var(--d, 0ms) + 0.35s); }
+@keyframes fx-flap {
+  0% { rotate: x 90deg; }
+  55% { rotate: x -14deg; }
+  80% { rotate: x 6deg; }
+  100% { rotate: x 0deg; }
+}
+.painel-row { transition: background-color 0.25s ease; }
+.painel-row:hover { background-color: rgb(255 181 71 / 0.045); }
+
+/* --- Título do topo: cada linha entra girando --- */
+.fx-persp { perspective: 900px; }
+.fx-line { display: block; transform-origin: 50% 100%; animation: fx-line 0.9s var(--fx-ease) both; }
+.fx-line + .fx-line { animation-delay: 0.14s; }
+@keyframes fx-line {
+  from { opacity: 0; translate: 0 0.35em; rotate: x 80deg; }
+  to { opacity: 1; translate: none; rotate: none; }
+}
+
+/* --- Foto do topo: entra em 3D, flutua, e o bilhete fica em relevo --- */
+.fx-hero {
+  transform-style: preserve-3d;
+  animation: fx-hero-in 1.1s var(--fx-ease) 0.15s both, fx-float 7s ease-in-out 1.3s infinite;
+}
+@keyframes fx-hero-in {
+  from { opacity: 0; rotate: 1 -1 0 22deg; translate: 0 2rem; }
+  to { opacity: 1; rotate: none; translate: none; }
+}
+@keyframes fx-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -0.6rem; }
+}
+.fx-depth { transform: translateZ(70px); }
+
+/* --- Inclinação com o mouse (fx.js define --rx/--ry) --- */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s var(--fx-ease);
+}
+[data-tilt]:hover { transition-duration: 0.12s; }
+
+/* Brilho que acompanha o mouse nos cards de foto */
+.fx-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.16), transparent 45%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.fx-shine:hover::after { opacity: 1; }
+
+/* Cards que levantam no hover (usa translate para não brigar com a revelação) */
+.fx-lift { transition: translate 0.3s var(--fx-ease), box-shadow 0.3s ease, border-color 0.3s ease; }
+.fx-lift:hover,
+html.fx .fx-lift.is-in:hover { translate: 0 -6px; box-shadow: 0 18px 40px -18px rgb(255 90 31 / 0.45); border-color: rgb(255 181 71 / 0.35); }
+
+/* Letreiro em faixa inclinada */
+.fx-ribbon { rotate: -1.4deg; scale: 1.04; }
+
+/* Chama girando em 3D no cartão de pedido */
+.fx-spin3d { animation: fx-spin3d 10s linear infinite; }
+@keyframes fx-spin3d { to { rotate: y 360deg; } }
+
+/* Ponto pulsando no selo do topo */
+.fx-pulse { animation: fx-pulse 2s ease-in-out infinite; }
+@keyframes fx-pulse { 50% { opacity: 0.35; scale: 0.8; } }
+
+/* Quadro de horários: destaque do dia de hoje (fx.js) */
+.is-hoje { outline: 2px solid var(--color-creme); outline-offset: 3px; }
+.is-hoje::before {
+  content: "Hoje";
+  position: absolute;
+  top: -0.85rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--color-creme);
+  color: var(--color-carvao);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-letreiro { animation: none; }
+  .animate-letreiro,
+  .fx-line,
+  .fx-hero,
+  .fx-spin3d,
+  .fx-pulse,
+  html.fx .is-in .flap { animation: none !important; }
+  html.fx [data-fx] { opacity: 1; rotate: none; translate: none; transition: none; }
+  [data-tilt] { transform: none; transition: none; }
 }
