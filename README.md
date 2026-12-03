@@ -1,6 +1,6 @@
 # Estação Real — site
 
-Site estático (uma página) da **Estação Real**: churrasco e almoço na brasa, de quarta a domingo, com entrega na Nova Holanda, no Parque União e no Sem Terra.
+Site estático (uma página) da **Estação Real**: churrasco e almoço na brasa, de terça a domingo (fechado às segundas), com entrega na Nova Holanda, no Parque União e no Sem Terra.
 
 No ar em **https://estacao-real.vercel.app/** (hospedado na Vercel).
 
@@ -11,7 +11,7 @@ O conteúdo foi tirado do perfil público [@estaacao.reall](https://www.instagra
 | Item | Situação | Onde editar |
 |---|---|---|
 | Endereço (Rua Princesa Isabel, 49, esquina com Joaquim Nabuco) | Tirado de posts de **2022**. O link do mapa busca só "Rua Princesa Isabel, 49, Rio de Janeiro" | `src/index.html` (seção `#onde`) e `SITE.maps` em `scripts/build.mjs` |
-| Horário de funcionamento | O perfil só diz **quarta a domingo**, sem horário de abertura e fechamento | `src/index.html` (seção `#horarios`) |
+| Horário de funcionamento | Terça a domingo, fechado às segundas (definido pelo dono). Falta o horário de abertura e fechamento | `src/index.html` (seção `#horarios`) |
 | Cardápio | Pratos do cardápio de 2022. **Preços ficaram de fora** de propósito, porque estão desatualizados | `src/index.html` (seção `#cardapio`) |
 | Fotos | 6 fotos dos posts do próprio perfil, cortadas e convertidas para WebP | `public/img/` |
 | WhatsApp | (21) 99700-3628, com mensagem pronta | `SITE.whatsapp` em `scripts/build.mjs` |
