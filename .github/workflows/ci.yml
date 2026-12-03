@@ -1,0 +1,32 @@
+name: Verificação de segurança e build
+
+# A publicação é feita pela Vercel (vercel.json). Este workflow só barra
+# vulnerabilidades e builds quebrados em cada push e pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      # Actions oficiais fixadas por SHA de commit (não por tag, que pode ser movida).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+
+      # Instala exatamente o package-lock.json, sem scripts de instalação (.npmrc: ignore-scripts=true).
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm audit signatures
+      - run: npm run build
