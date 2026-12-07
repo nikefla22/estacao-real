@@ -14,7 +14,9 @@
   <meta property="og:description" content="Churrasco na brasa de terça a domingo. Entrega na Nova Holanda, Parque União e Sem Terra. Cartão e PIX.">
   <link rel="icon" href="{{favicon}}" type="image/svg+xml">
   <link rel="stylesheet" href="{{stylesheet}}">
-  <script src="{{fxjs}}"></script>
+  <script src="{{js fx}}"></script>
+  <script src="{{js cardapio}}" defer></script>
+  <script src="{{js pedido}}" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -36,6 +38,7 @@
   </script>
 </head>
 <body class="font-sans">
+  {{sprite plus minus trash-2 pencil share-2 check user smartphone bike store credit-card banknote qr-code flame shopping-bag lock receipt arrow-left x search}}
   <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ambar focus:px-4 focus:py-2 focus:font-semibold focus:text-carvao">Pular para o conteúdo</a>
 
   <!-- ============ TOPO ============ -->
@@ -94,7 +97,7 @@
               {{brand whatsapp "size-5"}} Fazer pedido no WhatsApp
             </a>
             <a href="#cardapio" class="inline-flex items-center gap-2 rounded-full border border-linha px-6 py-3.5 text-base font-semibold text-creme transition hover:border-fumaca">
-              Ver o cardápio {{icon arrow-right "size-4"}}
+              Montar meu pedido {{icon arrow-right "size-4"}}
             </a>
           </div>
           <dl class="mt-10 grid max-w-xl grid-cols-1 gap-3 sm:grid-cols-3" data-fx="rise">
@@ -115,7 +118,7 @@
 
         <figure class="fx-hero relative md:col-span-5" data-tilt="7">
           <div class="absolute -inset-3 rotate-2 rounded-[2rem] bg-brasa/25 blur-2xl" aria-hidden="true"></div>
-          <img src="{{img:porcao-de-carne}}" width="800" height="906" fetchpriority="high"
+          <img data-foto="porcao-de-carne" src="{{img:porcao-de-carne}}" width="800" height="906" fetchpriority="high"
                alt="Porção de carne fatiada, tostada na brasa, servida em prato descartável"
                class="relative aspect-[4/5] w-full rounded-[1.75rem] object-cover shadow-2xl ring-1 ring-white/10">
           <figcaption class="fx-depth absolute -bottom-5 -left-3 rotate-[-4deg] rounded-lg border border-carvao/20 bg-ambar px-4 py-3 text-carvao shadow-xl sm:-left-6">
@@ -151,60 +154,115 @@
           <p class="font-mono text-xs tracking-[0.22em] text-brasa uppercase">Painel de saídas</p>
           <h2 data-fx="rise" class="mt-3 font-display text-5xl leading-none font-black uppercase md:text-6xl">O que sai da cozinha</h2>
         </div>
-        <p class="max-w-sm text-fumaca">O prato do dia e os preços mudam. Confirme pelo WhatsApp antes de pedir.</p>
+        <p class="max-w-sm text-fumaca">Toque no prato para montar seu pedido. O pedido sai pronto no WhatsApp, e os preços são confirmados por lá.</p>
       </div>
 
-      <div class="mt-10 overflow-hidden rounded-2xl border border-linha bg-grelha shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
-        <div class="hidden grid-cols-[3rem_1fr_auto] gap-4 bg-tabua px-5 py-3 font-mono text-[0.65rem] tracking-[0.22em] text-fumaca uppercase md:grid">
-          <span>Nº</span><span>Prato</span><span>Observação</span>
+      <div class="mt-10 flex flex-wrap items-center gap-3">
+        <label class="relative min-w-0 flex-1 basis-64">
+          <span class="sr-only">Pesquisar prato pelo nome</span>
+          <span class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-fumaca">{{icon search "size-4"}}</span>
+          <input id="busca-cardapio" type="search" placeholder="Pesquise pelo nome" autocomplete="off" class="w-full rounded-full border border-linha bg-grelha py-3 pr-4 pl-11 text-base text-creme placeholder:text-fumaca/70 focus:border-ambar focus:outline-none">
+        </label>
+        <button id="btn-meus-pedidos" type="button" data-meus-pedidos hidden class="inline-flex items-center gap-2 rounded-full border border-linha px-4 py-3 text-sm font-semibold text-ambar transition hover:border-fumaca">{{icon receipt "size-4"}} Meus pedidos</button>
+      </div>
+
+      <div class="mt-4 overflow-hidden rounded-2xl border border-linha bg-grelha shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]">
+        <div class="hidden grid-cols-[3rem_1fr_2.75rem] items-center gap-4 bg-tabua py-3 pr-4 pl-5 font-mono text-[0.65rem] tracking-[0.22em] text-fumaca uppercase md:grid">
+          <span>Nº</span><span class="flex justify-between gap-4"><span>Prato</span><span>Observação</span></span><span class="text-center">Pedir</span>
         </div>
         <ol class="fx-stage font-mono" data-fx-group>
-          <li class="painel-row first:border-t-0" data-fx="flip">
-            <span class="flap text-sm">01</span>
-            <span class="text-lg font-medium tracking-wide text-ambar uppercase">Churrasco</span>
-            <span class="col-start-2 w-fit rounded bg-brasa px-2 py-0.5 text-[0.7rem] font-medium tracking-[0.14em] text-carvao uppercase md:col-start-auto">Sáb · Dom · almoço</span>
+          <li class="painel-li" data-fx="flip" data-item-painel="churrasco" data-nome="Churrasco">
+            <button type="button" class="painel-row group" data-pedir="churrasco" aria-label="Pedir Churrasco">
+              <span class="flap text-sm">01</span>
+              <span class="flex min-w-0 flex-col items-start gap-1.5 md:flex-row md:items-center md:justify-between md:gap-4">
+                <span class="text-lg font-medium tracking-wide text-ambar uppercase">Churrasco</span>
+                <span class="w-fit shrink-0 w-fit rounded bg-brasa px-2 py-0.5 text-[0.7rem] font-medium tracking-[0.14em] text-carvao uppercase">Sáb · Dom · almoço</span>
+              </span>
+              <span class="painel-mais grid size-9 place-items-center rounded-full border border-brasa/60 text-brasa transition group-hover:bg-brasa group-hover:text-carvao group-focus-visible:bg-brasa group-focus-visible:text-carvao">{{icon plus "size-4"}}</span>
+            </button>
           </li>
-          <li class="painel-row" data-fx="flip">
-            <span class="flap text-sm">02</span>
-            <span class="text-lg font-medium tracking-wide text-ambar uppercase">Carne de sol c/ aipim e queijo coalho</span>
-            <span class="col-start-2 w-fit rounded border border-ambar/50 px-2 py-0.5 text-[0.7rem] tracking-[0.14em] text-ambar uppercase md:col-start-auto">Carro-chefe</span>
+          <li class="painel-li" data-fx="flip" data-item-painel="carne-de-sol" data-nome="Carne de sol c/ aipim e queijo coalho">
+            <button type="button" class="painel-row group" data-pedir="carne-de-sol" aria-label="Pedir Carne de sol c/ aipim e queijo coalho">
+              <span class="flap text-sm">02</span>
+              <span class="flex min-w-0 flex-col items-start gap-1.5 md:flex-row md:items-center md:justify-between md:gap-4">
+                <span class="text-lg font-medium tracking-wide text-ambar uppercase">Carne de sol c/ aipim e queijo coalho</span>
+                <span class="w-fit shrink-0 w-fit rounded border border-ambar/50 px-2 py-0.5 text-[0.7rem] tracking-[0.14em] text-ambar uppercase">Carro-chefe</span>
+              </span>
+              <span class="painel-mais grid size-9 place-items-center rounded-full border border-brasa/60 text-brasa transition group-hover:bg-brasa group-hover:text-carvao group-focus-visible:bg-brasa group-focus-visible:text-carvao">{{icon plus "size-4"}}</span>
+            </button>
           </li>
-          <li class="painel-row" data-fx="flip">
-            <span class="flap text-sm">03</span>
-            <span class="text-lg font-medium tracking-wide text-ambar uppercase">Carne ensopada</span>
-            <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Com guarnição</span>
+          <li class="painel-li" data-fx="flip" data-item-painel="carne-ensopada" data-nome="Carne ensopada">
+            <button type="button" class="painel-row group" data-pedir="carne-ensopada" aria-label="Pedir Carne ensopada">
+              <span class="flap text-sm">03</span>
+              <span class="flex min-w-0 flex-col items-start gap-1.5 md:flex-row md:items-center md:justify-between md:gap-4">
+                <span class="text-lg font-medium tracking-wide text-ambar uppercase">Carne ensopada</span>
+                <span class="w-fit shrink-0 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase">Com guarnição</span>
+              </span>
+              <span class="painel-mais grid size-9 place-items-center rounded-full border border-brasa/60 text-brasa transition group-hover:bg-brasa group-hover:text-carvao group-focus-visible:bg-brasa group-focus-visible:text-carvao">{{icon plus "size-4"}}</span>
+            </button>
           </li>
-          <li class="painel-row" data-fx="flip">
-            <span class="flap text-sm">04</span>
-            <span class="text-lg font-medium tracking-wide text-ambar uppercase">Filé de frango</span>
-            <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Com guarnição</span>
+          <li class="painel-li" data-fx="flip" data-item-painel="file-de-frango" data-nome="Filé de frango">
+            <button type="button" class="painel-row group" data-pedir="file-de-frango" aria-label="Pedir Filé de frango">
+              <span class="flap text-sm">04</span>
+              <span class="flex min-w-0 flex-col items-start gap-1.5 md:flex-row md:items-center md:justify-between md:gap-4">
+                <span class="text-lg font-medium tracking-wide text-ambar uppercase">Filé de frango</span>
+                <span class="w-fit shrink-0 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase">Com guarnição</span>
+              </span>
+              <span class="painel-mais grid size-9 place-items-center rounded-full border border-brasa/60 text-brasa transition group-hover:bg-brasa group-hover:text-carvao group-focus-visible:bg-brasa group-focus-visible:text-carvao">{{icon plus "size-4"}}</span>
+            </button>
           </li>
-          <li class="painel-row" data-fx="flip">
-            <span class="flap text-sm">05</span>
-            <span class="text-lg font-medium tracking-wide text-ambar uppercase">Frango ensopado</span>
-            <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Com guarnição</span>
+          <li class="painel-li" data-fx="flip" data-item-painel="frango-ensopado" data-nome="Frango ensopado">
+            <button type="button" class="painel-row group" data-pedir="frango-ensopado" aria-label="Pedir Frango ensopado">
+              <span class="flap text-sm">05</span>
+              <span class="flex min-w-0 flex-col items-start gap-1.5 md:flex-row md:items-center md:justify-between md:gap-4">
+                <span class="text-lg font-medium tracking-wide text-ambar uppercase">Frango ensopado</span>
+                <span class="w-fit shrink-0 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase">Com guarnição</span>
+              </span>
+              <span class="painel-mais grid size-9 place-items-center rounded-full border border-brasa/60 text-brasa transition group-hover:bg-brasa group-hover:text-carvao group-focus-visible:bg-brasa group-focus-visible:text-carvao">{{icon plus "size-4"}}</span>
+            </button>
           </li>
-          <li class="painel-row" data-fx="flip">
-            <span class="flap text-sm">06</span>
-            <span class="text-lg font-medium tracking-wide text-ambar uppercase">Costelinha na brasa</span>
-            <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Direto do espeto</span>
+          <li class="painel-li" data-fx="flip" data-item-painel="costelinha" data-nome="Costelinha na brasa">
+            <button type="button" class="painel-row group" data-pedir="costelinha" aria-label="Pedir Costelinha na brasa">
+              <span class="flap text-sm">06</span>
+              <span class="flex min-w-0 flex-col items-start gap-1.5 md:flex-row md:items-center md:justify-between md:gap-4">
+                <span class="text-lg font-medium tracking-wide text-ambar uppercase">Costelinha na brasa</span>
+                <span class="w-fit shrink-0 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase">Direto do espeto</span>
+              </span>
+              <span class="painel-mais grid size-9 place-items-center rounded-full border border-brasa/60 text-brasa transition group-hover:bg-brasa group-hover:text-carvao group-focus-visible:bg-brasa group-focus-visible:text-carvao">{{icon plus "size-4"}}</span>
+            </button>
           </li>
-          <li class="painel-row" data-fx="flip">
-            <span class="flap text-sm">07</span>
-            <span class="text-lg font-medium tracking-wide text-ambar uppercase">Costela suína</span>
-            <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Na brasa</span>
+          <li class="painel-li" data-fx="flip" data-item-painel="costela-suina" data-nome="Costela suína">
+            <button type="button" class="painel-row group" data-pedir="costela-suina" aria-label="Pedir Costela suína">
+              <span class="flap text-sm">07</span>
+              <span class="flex min-w-0 flex-col items-start gap-1.5 md:flex-row md:items-center md:justify-between md:gap-4">
+                <span class="text-lg font-medium tracking-wide text-ambar uppercase">Costela suína</span>
+                <span class="w-fit shrink-0 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase">Na brasa</span>
+              </span>
+              <span class="painel-mais grid size-9 place-items-center rounded-full border border-brasa/60 text-brasa transition group-hover:bg-brasa group-hover:text-carvao group-focus-visible:bg-brasa group-focus-visible:text-carvao">{{icon plus "size-4"}}</span>
+            </button>
           </li>
-          <li class="painel-row" data-fx="flip">
-            <span class="flap text-sm">08</span>
-            <span class="text-lg font-medium tracking-wide text-ambar uppercase">Porção só de carne</span>
-            <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Quem já comeu, sabe</span>
+          <li class="painel-li" data-fx="flip" data-item-painel="porcao-carne" data-nome="Porção só de carne">
+            <button type="button" class="painel-row group" data-pedir="porcao-carne" aria-label="Pedir Porção só de carne">
+              <span class="flap text-sm">08</span>
+              <span class="flex min-w-0 flex-col items-start gap-1.5 md:flex-row md:items-center md:justify-between md:gap-4">
+                <span class="text-lg font-medium tracking-wide text-ambar uppercase">Porção só de carne</span>
+                <span class="w-fit shrink-0 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase">Quem já comeu, sabe</span>
+              </span>
+              <span class="painel-mais grid size-9 place-items-center rounded-full border border-brasa/60 text-brasa transition group-hover:bg-brasa group-hover:text-carvao group-focus-visible:bg-brasa group-focus-visible:text-carvao">{{icon plus "size-4"}}</span>
+            </button>
           </li>
-          <li class="painel-row" data-fx="flip">
-            <span class="flap text-sm">09</span>
-            <span class="text-lg font-medium tracking-wide text-ambar uppercase">Porção de churrasco</span>
-            <span class="col-start-2 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase md:col-start-auto">Todo fim de semana</span>
+          <li class="painel-li" data-fx="flip" data-item-painel="porcao-churrasco" data-nome="Porção de churrasco">
+            <button type="button" class="painel-row group" data-pedir="porcao-churrasco" aria-label="Pedir Porção de churrasco">
+              <span class="flap text-sm">09</span>
+              <span class="flex min-w-0 flex-col items-start gap-1.5 md:flex-row md:items-center md:justify-between md:gap-4">
+                <span class="text-lg font-medium tracking-wide text-ambar uppercase">Porção de churrasco</span>
+                <span class="w-fit shrink-0 text-[0.75rem] tracking-[0.12em] text-fumaca uppercase">Todo fim de semana</span>
+              </span>
+              <span class="painel-mais grid size-9 place-items-center rounded-full border border-brasa/60 text-brasa transition group-hover:bg-brasa group-hover:text-carvao group-focus-visible:bg-brasa group-focus-visible:text-carvao">{{icon plus "size-4"}}</span>
+            </button>
           </li>
         </ol>
+        <p id="busca-vazia" hidden class="px-5 py-8 text-center font-mono text-sm tracking-wider text-fumaca uppercase">Nenhum prato com esse nome no painel</p>
       </div>
 
       <div class="fx-stage mt-8 grid gap-4 md:grid-cols-3" data-fx-group>
@@ -234,33 +292,37 @@
 
         <div class="fx-stage mt-12 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4" data-fx-group>
           <figure data-fx="card" data-tilt="6" class="fx-shine group relative col-span-2 overflow-hidden rounded-2xl md:col-span-1 md:row-span-2">
-            <img src="{{img:almoco-de-respeito}}" width="790" height="986" loading="lazy"
+            <img data-foto="almoco-de-respeito" src="{{img:almoco-de-respeito}}" width="790" height="986" loading="lazy"
                  alt="Prato feito com carne fatiada, frango, linguiça, ovo frito, batata frita, farofa, maionese e vinagrete"
                  class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
             <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carvao/95 to-transparent p-4 pt-16 font-display text-2xl font-extrabold uppercase">Almoço de respeito!</figcaption>
           </figure>
           <figure data-fx="card" data-tilt="6" class="fx-shine group relative overflow-hidden rounded-2xl">
-            <img src="{{img:churrasco-completo}}" width="800" height="896" loading="lazy"
+            <img data-foto="churrasco-completo" src="{{img:churrasco-completo}}" width="800" height="896" loading="lazy"
                  alt="Churrasco com linguiça, frango, carne, batata frita, maionese e vinagrete"
                  class="aspect-square h-full w-full object-cover transition duration-500 group-hover:scale-105">
+            <button type="button" data-pedir="churrasco" class="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-brasa px-3 py-1.5 text-xs font-bold text-carvao shadow-lg transition hover:bg-ambar">{{icon plus "size-3.5"}} Pedir</button>
             <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carvao/95 to-transparent p-3 pt-12 text-sm font-semibold">Melhor de todo fim de semana</figcaption>
           </figure>
           <figure data-fx="card" data-tilt="6" class="fx-shine group relative overflow-hidden rounded-2xl">
-            <img src="{{img:costelinha-na-brasa}}" width="800" height="860" loading="lazy"
+            <img data-foto="costelinha-na-brasa" src="{{img:costelinha-na-brasa}}" width="800" height="860" loading="lazy"
                  alt="Espetos de costelinha suína e linguiça assando na churrasqueira"
                  class="aspect-square h-full w-full object-cover transition duration-500 group-hover:scale-105">
+            <button type="button" data-pedir="costelinha" class="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-brasa px-3 py-1.5 text-xs font-bold text-carvao shadow-lg transition hover:bg-ambar">{{icon plus "size-3.5"}} Pedir</button>
             <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carvao/95 to-transparent p-3 pt-12 text-sm font-semibold">Costelinha na brasa</figcaption>
           </figure>
           <figure data-fx="card" data-tilt="6" class="fx-shine group relative overflow-hidden rounded-2xl">
-            <img src="{{img:carne-de-sol}}" width="702" height="727" loading="lazy"
+            <img data-foto="carne-de-sol" src="{{img:carne-de-sol}}" width="702" height="727" loading="lazy"
                  alt="Carne de sol acebolada com aipim, linguiça e queijo coalho grelhado"
                  class="aspect-square h-full w-full object-cover transition duration-500 group-hover:scale-105">
+            <button type="button" data-pedir="carne-de-sol" class="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-brasa px-3 py-1.5 text-xs font-bold text-carvao shadow-lg transition hover:bg-ambar">{{icon plus "size-3.5"}} Pedir</button>
             <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carvao/95 to-transparent p-3 pt-12 text-sm font-semibold">O carro-chefe</figcaption>
           </figure>
           <figure data-fx="card" data-tilt="6" class="fx-shine group relative overflow-hidden rounded-2xl">
-            <img src="{{img:porcao-de-churrasco}}" width="610" height="673" loading="lazy"
+            <img data-foto="porcao-de-churrasco" src="{{img:porcao-de-churrasco}}" width="610" height="673" loading="lazy"
                  alt="Porção de churrasco com linguiça, carne, frango, farofa e vinagrete"
                  class="aspect-square h-full w-full object-cover transition duration-500 group-hover:scale-105">
+            <button type="button" data-pedir="porcao-churrasco" class="absolute top-3 right-3 z-10 inline-flex items-center gap-1 rounded-full bg-brasa px-3 py-1.5 text-xs font-bold text-carvao shadow-lg transition hover:bg-ambar">{{icon plus "size-3.5"}} Pedir</button>
             <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-carvao/95 to-transparent p-3 pt-12 text-sm font-semibold">Porção de churrasco</figcaption>
           </figure>
         </div>
@@ -378,8 +440,38 @@
 
   <!-- Botão flutuante do WhatsApp -->
   <a href="{{whatsapp}}" target="_blank" rel="noopener noreferrer" aria-label="Fazer pedido pelo WhatsApp"
-     class="fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-zap text-carvao shadow-[0_10px_30px_-5px_rgb(37_211_102/0.6)] transition hover:scale-105 md:right-6 md:bottom-6">
+     class="wa-float fixed right-4 bottom-4 z-40 grid size-14 place-items-center rounded-full bg-zap text-carvao shadow-[0_10px_30px_-5px_rgb(37_211_102/0.6)] transition hover:scale-105 md:right-6 md:bottom-6">
     {{brand whatsapp "size-7"}}
   </a>
+  <!-- Barra do carrinho (aparece quando há itens) -->
+  <div id="carrinho-barra" hidden class="fixed inset-x-0 bottom-0 z-40 border-t border-linha bg-carvao/95 backdrop-blur supports-[backdrop-filter]:bg-carvao/80">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
+      <div class="min-w-0">
+        <p data-barra="valor" class="font-mono text-lg font-medium text-creme"></p>
+        <p data-barra="detalhe" class="truncate text-xs text-fumaca"></p>
+      </div>
+      <button type="button" data-abrir-carrinho class="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-brasa px-6 font-bold text-carvao transition hover:bg-ambar">{{icon shopping-bag "size-5"}} Ver carrinho</button>
+    </div>
+  </div>
+
+  <!-- Aviso rápido ("Adicionado com sucesso!") -->
+  <div id="toast" role="status" aria-live="polite" class="pedido-toast pointer-events-none fixed inset-x-0 top-4 z-[60] mx-auto flex w-fit max-w-[90vw] items-center gap-2 rounded-full bg-zap px-5 py-3 font-semibold text-carvao shadow-xl">
+    {{icon check "size-5"}} <span data-toast="texto"></span>
+  </div>
+
+  <!-- Painel de pedido (prato, carrinho, identificação, entrega, pagamento) -->
+  <dialog id="pedido" aria-labelledby="pedido-titulo" class="pedido">
+    <div class="relative flex h-full flex-col">
+      <header class="flex items-center gap-2 border-b border-linha px-3 py-3">
+        <button id="pedido-voltar" type="button" data-acao="voltar" hidden class="grid size-10 place-items-center rounded-full text-creme hover:bg-tabua" aria-label="Voltar">{{icon arrow-left "size-5"}}</button>
+        <h2 id="pedido-titulo" class="min-w-0 flex-1 truncate px-1 font-display text-xl font-extrabold tracking-wide uppercase"></h2>
+        <span id="pedido-seguro" hidden class="inline-flex shrink-0 items-center gap-1 rounded-md bg-zap/15 px-2 py-1 text-[0.65rem] font-bold tracking-wider text-zap uppercase">{{icon lock "size-3"}} Ambiente seguro</span>
+        <button type="button" data-acao="fechar" class="grid size-10 place-items-center rounded-full text-creme hover:bg-tabua" aria-label="Fechar">{{icon x "size-5"}}</button>
+      </header>
+      <div id="pedido-corpo" tabindex="-1" class="min-h-0 flex-1 overflow-y-auto overscroll-contain focus:outline-none"></div>
+      <footer id="pedido-rodape" class="border-t border-linha bg-grelha p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"></footer>
+      <div id="pedido-modal" hidden class="absolute inset-0 z-10"></div>
+    </div>
+  </dialog>
 </body>
 </html>

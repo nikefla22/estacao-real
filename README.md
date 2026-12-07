@@ -12,7 +12,9 @@ O conteúdo foi tirado do perfil público [@estaacao.reall](https://www.instagra
 |---|---|---|
 | Endereço (Rua Princesa Isabel, 49, esquina com Joaquim Nabuco) | Tirado de posts de **2022**. O link do mapa busca só "Rua Princesa Isabel, 49, Rio de Janeiro" | `src/index.html` (seção `#onde`) e `SITE.maps` em `scripts/build.mjs` |
 | Horário de funcionamento | Terça a domingo, fechado às segundas (definido pelo dono). Falta o horário de abertura e fechamento | `src/index.html` (seção `#horarios`) |
-| Cardápio | Pratos do cardápio de 2022. **Preços ficaram de fora** de propósito, porque estão desatualizados | `src/index.html` (seção `#cardapio`) |
+| Cardápio e preços | Pratos do cardápio de 2022. **Preços ficaram de fora** de propósito, porque estão desatualizados: o pedido mostra "a confirmar" até o dono preencher | `src/cardapio.js` |
+| Taxa de entrega por bairro | Ainda não informada ("a confirmar") | `src/cardapio.js` → `entrega.bairros` |
+| Guarnição, retirada e dinheiro | Montados a partir do cardápio publicado. Confirmar: escolha da base, batata **ou** salada, se aceita retirada no local e se aceita dinheiro | `src/cardapio.js` |
 | Fotos | 6 fotos dos posts do próprio perfil, cortadas e convertidas para WebP | `public/img/` |
 | WhatsApp | (21) 99700-3628, com mensagem pronta | `SITE.whatsapp` em `scripts/build.mjs` |
 
@@ -29,7 +31,7 @@ O conteúdo foi tirado do perfil público [@estaacao.reall](https://www.instagra
 
 ## Segurança
 
-- **Um único script, próprio** (`src/fx.js`, ~4 KB, sem dependências) para as animações 3D. A CSP só aceita scripts do próprio domínio (`script-src 'self'`); no arquivo único, só o script com o hash SHA-256 exato. Sem JavaScript, o site aparece inteiro, só sem movimento.
+- **Só scripts próprios e sem dependências:** `src/fx.js` (animações 3D), `src/cardapio.js` (dados do cardápio) e `src/pedido.js` (fluxo de pedido). Todo texto digitado pelo cliente é escapado antes de aparecer na tela, e nada é enviado a terceiros. A CSP só aceita scripts do próprio domínio (`script-src 'self'`); no arquivo único, só o script com o hash SHA-256 exato. Sem JavaScript, o site aparece inteiro, só sem movimento.
 - **CSP estrita servida pelo servidor** (`vercel.json`) e repetida no `<meta http-equiv>`: `default-src 'none'`, `frame-ancestors 'none'`. Só são liberados CSS, imagens e fontes do próprio domínio. O arquivo único usa hash SHA-256 do `<style>` em vez de `'unsafe-inline'`.
 - **Nenhum recurso de terceiros em tempo de execução**: sem Google Fonts, sem CDN, sem iframe de mapa, sem pixel e sem analytics. O visitante só sai do site se clicar num link (WhatsApp, Instagram, Maps), e todos esses links usam `rel="noopener noreferrer"`.
 - **Cadeia de suprimentos:**
@@ -42,6 +44,28 @@ O conteúdo foi tirado do perfil público [@estaacao.reall](https://www.instagra
   - o Dependabot abre PRs semanais de npm e Actions com *cooldown* de 7 dias.
 - **Cabeçalhos HTTP** na Vercel: CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` e `Cross-Origin-Resource-Policy`.
 - Hoje o `npm audit` dá **0 vulnerabilidades**.
+
+## Pedido pelo site
+
+O cliente monta o pedido no próprio site, no mesmo fluxo de um app de delivery, e ele chega **pronto e organizado no WhatsApp da casa**. Não existe servidor nem banco de dados.
+
+1. **Prato:** toque em qualquer linha do painel ou no botão "Pedir" das fotos. Abre a ficha do prato com foto, base (baião ou arroz, feijão e macarrão), batata ou salada, o que já vem no prato (dá para tirar), adicionais com quantidade, observação e quantidade.
+2. **Carrinho:** editar, aumentar, diminuir e remover itens, além de um "Peça também" com os outros pratos.
+3. **Identifique-se:** WhatsApp (com máscara) e nome, seguidos da tela "Confirme seus dados".
+4. **Finalizar pedido:** entrega (Nova Holanda, Parque União ou Sem Terra, com endereço completo) ou retirada no local; pagamento em PIX, cartão ou dinheiro (com troco); resumo com subtotal, taxa e total.
+5. **Enviar:** abre o WhatsApp da Estação Real com o pedido escrito. A tela "Meus pedidos" deixa repetir um pedido anterior.
+
+Também ficam de fora do servidor: a busca no painel ("Pesquise pelo nome"), o link direto para um prato (`#pedir-churrasco`) e o botão de compartilhar. Pratos que só saem no fim de semana ficam indisponíveis nos outros dias, e às segundas o site avisa que a casa está fechada.
+
+**Privacidade:** nome, telefone e endereço só saem do aparelho quando o cliente toca em enviar, e vão direto para o WhatsApp. Se ele marcar "Lembrar meus dados neste aparelho", ficam salvos só no navegador dele. O histórico de "Meus pedidos" guarda só os itens.
+
+### Como ajustar preços, taxas e opções
+
+Tudo fica em **`src/cardapio.js`**:
+
+- `preco: null` aparece como "a confirmar". Com `preco: 20`, o site mostra R$ 20,00 e soma o total sozinho.
+- `taxa` de cada bairro, `previsao` de entrega, `retirada.ativa`, formas de pagamento e guarnições ficam no mesmo arquivo.
+- Os pratos são os mesmos do painel. Para incluir um prato novo, ele precisa entrar no painel (`src/index.html`) e no `cardapio.js`.
 
 ## Animações 3D
 
@@ -77,6 +101,8 @@ O `preview/estacao-real.html` é a versão em arquivo único, com CSS, fontes e 
 src/index.html        → página (marcadores {{...}} são preenchidos no build)
 src/input.css         → Tailwind + tema (cores, fontes) + animações 3D
 src/fx.js             → script das animações (revelação ao rolar, inclinação, dia de hoje)
+src/cardapio.js       → pratos, opções, preços, taxas e pagamentos do pedido
+src/pedido.js         → fluxo de pedido (prato, carrinho, identificação, entrega, pagamento, WhatsApp)
 public/img/           → fotos já cortadas e otimizadas em WebP
 public/favicon.svg
 scripts/build.mjs     → build sem dependências extras (Node puro + Tailwind CLI)

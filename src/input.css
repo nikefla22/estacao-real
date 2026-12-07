@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @source "./index.html";
+@source "./pedido.js";
 
 /* Fontes self-hosted (Fontsource, OFL-1.1). Nenhuma requisição a Google Fonts. */
 @font-face {
@@ -73,18 +74,24 @@
       transparent 1px 22px
     );
   }
-  /* Linha do painel de saídas */
+  /* Linha do painel de saídas (agora é um botão que abre o pedido) */
+  .painel-li + .painel-li { border-top: 1px dashed var(--color-linha); }
   .painel-row {
     display: grid;
-    grid-template-columns: 2.25rem 1fr;
-    gap: 0.25rem 1rem;
-    align-items: baseline;
-    padding: 1rem 1.25rem;
-    border-top: 1px dashed var(--color-linha);
+    grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem;
+    gap: 0.25rem 0.85rem;
+    align-items: center;
+    width: 100%;
+    padding: 0.95rem 1rem 0.95rem 1.25rem;
+    text-align: left;
+    cursor: pointer;
   }
   @media (min-width: 768px) {
-    .painel-row { grid-template-columns: 3rem 1fr auto; }
+    .painel-row { grid-template-columns: 3rem minmax(0, 1fr) 2.75rem; gap: 0.25rem 1rem; }
   }
+  .painel-row:focus-visible { outline-offset: -3px; }
+  /* Prato fora do dia (ex.: churrasco só no fim de semana) continua clicável, mas apagado */
+  .is-indisponivel .painel-row > :not(.flap) { opacity: 0.55; }
 }
 
 /* =====================================================================
@@ -221,6 +228,57 @@ html.fx .fx-lift.is-in:hover { translate: 0 -6px; box-shadow: 0 18px 40px -18px 
   letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+/* =====================================================================
+   PEDIDO PELO SITE — painel lateral (computador) / tela cheia (celular)
+   ===================================================================== */
+html.pedido-aberto { overflow: hidden; }
+
+dialog.pedido {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: min(100%, 30rem);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  background: var(--color-grelha);
+  color: var(--color-creme);
+  box-shadow: -30px 0 80px -20px rgb(0 0 0 / 0.7);
+  border-left: 1px solid var(--color-linha);
+}
+dialog.pedido::backdrop { background: rgb(14 12 10 / 0.6); backdrop-filter: blur(4px); }
+dialog.pedido[open] { animation: pedido-entra 0.38s var(--fx-ease); }
+@keyframes pedido-entra {
+  from { translate: 2.5rem 0; opacity: 0; }
+  to { translate: none; opacity: 1; }
+}
+@media (max-width: 639px) {
+  dialog.pedido { width: 100%; border-left: 0; }
+  dialog.pedido[open] { animation-name: pedido-sobe; }
+  @keyframes pedido-sobe {
+    from { translate: 0 3rem; opacity: 0; }
+    to { translate: none; opacity: 1; }
+  }
+}
+.pedido-folha { animation: pedido-sobe-folha 0.3s var(--fx-ease); }
+@keyframes pedido-sobe-folha { from { translate: 0 100%; } to { translate: none; } }
+
+/* Aviso "Adicionado com sucesso!" */
+.pedido-toast { opacity: 0; translate: 0 -1.5rem; transition: opacity 0.25s ease, translate 0.35s var(--fx-ease); }
+.pedido-toast.is-on { opacity: 1; translate: none; }
+
+/* Com carrinho: some o botão flutuante e o rodapé ganha espaço para a barra */
+body.tem-carrinho .wa-float { display: none; }
+body.tem-carrinho { padding-bottom: 5.25rem; }
+#carrinho-barra:not([hidden]) { animation: pedido-sobe-folha 0.35s var(--fx-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.pedido[open], .pedido-folha, #carrinho-barra:not([hidden]) { animation: none !important; }
+  .pedido-toast { transition: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

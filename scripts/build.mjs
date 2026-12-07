@@ -48,7 +48,9 @@ if (tw.status !== 0) {
 for (const [pkg, file] of FONTS) cpSync(nm(pkg, "files", file), p("dist/fonts", file));
 cpSync(p("public/img"), p("dist/img"), { recursive: true });
 cpSync(p("public/favicon.svg"), p("dist/favicon.svg"));
-cpSync(p("src/fx.js"), p("dist/assets/fx.js"));
+// Scripts próprios (sem dependências): animações 3D, cardápio de pedidos e fluxo de pedido.
+const SCRIPTS = ["fx", "cardapio", "pedido"];
+for (const s of SCRIPTS) cpSync(p("src", `${s}.js`), p("dist/assets", `${s}.js`));
 writeFileSync(p("dist/robots.txt"), "User-agent: *\nAllow: /\n");
 
 // ---------- 3. ícones (Lucide, ISC) e marcas (Simple Icons, CC0) embutidos como SVG ----------
@@ -68,15 +70,34 @@ function svg(kind, name, cls) {
   return out.replace("<svg", `<svg class="${cls}" aria-hidden="true" focusable="false"${extra}`).replace(/\s*\n\s*/g, " ");
 }
 
-function render(template, { stylesheet, favicon, img, csp, fxjs }) {
+// Sprite de ícones para o JavaScript usar com <use href="#i-nome"> (sem SVG repetido no JS).
+function sprite(names) {
+  const inner = (kind, name) => {
+    const file = kind === "icon" ? nm("lucide-static/icons", `${name}.svg`) : nm("simple-icons/icons", `${name}.svg`);
+    if (!existsSync(file)) throw new Error(`Ícone não encontrado: ${kind}:${name}`);
+    return readFileSync(file, "utf8")
+      .replace(/<!--[\s\S]*?-->/g, "")
+      .replace(/<title>[\s\S]*?<\/title>/, "")
+      .replace(/^[\s\S]*?<svg\b[^>]*>/, "")
+      .replace(/<\/svg>\s*$/, "")
+      .replace(/\s*\n\s*/g, " ")
+      .trim();
+  };
+  const symbols = names.map((n) => `<symbol id="i-${n}" viewBox="0 0 24 24">${inner("icon", n)}</symbol>`);
+  symbols.push(`<symbol id="b-whatsapp" viewBox="0 0 24 24">${inner("brand", "whatsapp")}</symbol>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" class="absolute size-0 overflow-hidden">${symbols.join("")}</svg>`;
+}
+
+function render(template, { stylesheet, favicon, img, csp, js }) {
   return template
+    .replace(/\{\{sprite ([a-z0-9 -]+)\}\}/, (_, names) => sprite(names.trim().split(/\s+/)))
+    .replace(/\{\{js ([a-z]+)\}\}/g, (_, name) => js(name))
     .replace(/\{\{(icon|brand) ([a-z0-9-]+) "([^"]+)"\}\}/g, (_, kind, name, cls) => svg(kind, name, cls.trim()))
     .replace(/\{\{img:([a-z0-9-]+)\}\}/g, (_, name) => img(name))
     .replaceAll("{{whatsapp}}", SITE.whatsapp.replaceAll("&", "&amp;"))
     .replaceAll("{{maps}}", SITE.maps.replaceAll("&", "&amp;"))
     .replaceAll("{{stylesheet}}", stylesheet)
     .replaceAll("{{favicon}}", favicon)
-    .replaceAll("{{fxjs}}", fxjs)
     .replaceAll("{{csp}}", csp);
 }
 
@@ -88,7 +109,7 @@ const deployHtml = render(template, {
   stylesheet: "assets/site.css",
   favicon: "favicon.svg",
   img: (n) => `img/${n}.webp`,
-  fxjs: "assets/fx.js",
+  js: (n) => `assets/${n}.js`,
   csp: `${BASE_CSP}; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'`,
 });
 writeFileSync(p("dist/index.html"), deployHtml);
@@ -102,18 +123,18 @@ let css = readFileSync(p("dist/assets/site.css"), "utf8").replace(
 // Hash SHA-256 do <style> e do <script> inline → CSP estrita sem 'unsafe-inline'.
 const sha = (txt) => createHash("sha256").update(txt).digest("base64");
 const styleHash = sha(css);
-const js = readFileSync(p("src/fx.js"), "utf8");
-const scriptHash = sha(js);
+const codigo = Object.fromEntries(SCRIPTS.map((s) => [s, readFileSync(p("src", `${s}.js`), "utf8")]));
+const scriptHashes = SCRIPTS.map((s) => `'sha256-${sha(codigo[s])}'`).join(" ");
 let single = render(template, {
   stylesheet: "__INLINE__",
   favicon: b64(p("public/favicon.svg"), "image/svg+xml"),
   img: (n) => b64(p("public/img", `${n}.webp`), "image/webp"),
-  fxjs: "__INLINE_JS__",
-  csp: `${BASE_CSP}; script-src 'sha256-${scriptHash}'; style-src 'sha256-${styleHash}'; img-src data:; font-src data:`,
+  js: (n) => `__INLINE_JS_${n}__`,
+  csp: `${BASE_CSP}; script-src ${scriptHashes}; style-src 'sha256-${styleHash}'; img-src data:; font-src data:`,
 });
 single = single
   .replace('<link rel="stylesheet" href="__INLINE__">', () => `<style>${css}</style>`)
-  .replace('<script src="__INLINE_JS__"></script>', () => `<script>${js}</script>`);
+  .replace(/<script src="__INLINE_JS_([a-z]+)__"( defer)?><\/script>/g, (_, n) => `<script>${codigo[n]}</script>`);
 writeFileSync(p("preview/estacao-real.html"), single);
 
 // ---------- 6. relatório ----------
