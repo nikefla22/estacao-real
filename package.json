@@ -12,11 +12,11 @@
     "node": ">=20"
   },
   "devDependencies": {
-    "@fontsource/big-shoulders-display": "5.3.0",
-    "@fontsource/ibm-plex-mono": "5.3.0",
+    "@fontsource/big-shoulders-display": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
     "@tailwindcss/cli": "4.3.5",
-    "lucide-static": "1.76.0",
-    "simple-icons": "16.38.0",
+    "lucide-static": "1.89.0",
+    "simple-icons": "16.40.0",
     "tailwindcss": "4.3.5"
   }
 }
